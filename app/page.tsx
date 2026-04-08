@@ -37,9 +37,7 @@ export default function Page() {
   const [eventTitle, setEventTitle] = React.useState("My Plan")
   const [rangeNote, setRangeNote] = React.useState("")
   const [monthMemo, setMonthMemo] = React.useState("")
-  const [darkMode, setDarkMode] = React.useState(
-    () => typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches
-  )
+  const [darkMode, setDarkMode] = React.useState(false)
 
   const [savedPlan, setSavedPlan] = React.useState<{
     range?: DateRange
@@ -47,6 +45,11 @@ export default function Page() {
     rangeNote: string
     monthMemo: string
   } | null>(null)
+
+  React.useEffect(() => {
+    // Resolve browser color preference after mount to keep SSR and hydration consistent.
+    setDarkMode(window.matchMedia("(prefers-color-scheme: dark)").matches)
+  }, [])
 
   React.useEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode)
@@ -59,6 +62,11 @@ export default function Page() {
       rangeNote,
       monthMemo,
     })
+
+    setRange(undefined)
+    setEventTitle("")
+    setRangeNote("")
+    setMonthMemo("")
   }
 
   const dayCount =
